@@ -63,7 +63,7 @@ Dungeon整个类 貌似主要是实现了一个 DungeonConst.STATUS_HANDLER
 但是很快会调用 start
 
 至于 start是从哪里调用出来的 我不得而知
-经过 logstack 可以知道 是从 [text](url)
+经过 logstack 可以知道 是从 [关于游戏的启动](https://github.com/kakassi/imo/wiki/%E5%85%B3%E4%BA%8E%E6%B8%B8%E6%88%8F%E7%9A%84%E5%90%AF%E5%8A%A8)中来
 
 
 GlobalBossRush 是一个 ServerEntity 所以会自动弹出 start

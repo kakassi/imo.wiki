@@ -71,7 +71,57 @@ GlobalBossRush 是一个 ServerEntity 所以会自动弹出 start
 并且 可以调用entity上的 addRepeatTimer
 
 
+---
 
+实际每秒中回调的 方法 
+_updateSeasonCycleTimerHandler
+
+所做的事情 是 根据当前时间 刷新 周期 和赛季id 以及结束id 
+并记载下一个周期的起始时间和结束时间
+
+-- 当然 很明显 这个是为了同步客户端
+
+而且 根据他们的说法 这个其实会被
+
+function PlayerBossRushComponent:heartbeat1s() 所 刷新
+````
+-- 1s定时器
+---@componentMethod
+function PlayerBossRushComponent:heartbeat1s()
+    if Globals.globalBossRush == nil then
+        return
+    end
+
+    local bossRushSeasonId, bossRushCycleId = Globals.globalBossRush:getSeasonAndCycle()
+    if bossRushSeasonId == nil or bossRushCycleId == nil then
+       return 
+    end
+
+    if self.curBossRushCycleId ~= bossRushCycleId then
+        self.lastBossRushCycleId = self.curBossRushCycleId
+        self.curBossRushCycleId = bossRushCycleId
+        self:onBossRushCycleChange()
+    end
+
+    if self.lastBossRushCycleId == 0 then
+        self.lastBossRushCycleId = 1
+    end
+
+    if self.curBossRushSeasonId ~= bossRushSeasonId then
+        self.curBossRushSeasonId = bossRushSeasonId
+        self:onBossRushSeasonChange()
+    end
+
+    if self.curBossRushCycleId > 0 and self.curBossRushCycleEndTm ~= Globals.globalBossRush.curCycleEndTm then
+        self.curBossRushCycleEndTm = Globals.globalBossRush.curCycleEndTm
+    end
+
+    if self.curBossRushCycleId == 0 and self.nextBossRushCycleBegTm ~= Globals.globalBossRush.nextCycleBegTm then
+        self.nextBossRushCycleBegTm = Globals.globalBossRush.nextCycleBegTm
+        self.nextBossRushCycleEndTm = Globals.globalBossRush.nextCycleEndTm
+    end
+end
+````
 
 
 ## PlayerBossRushComponent
@@ -85,6 +135,7 @@ GlobalBossRush 是一个 ServerEntity 所以会自动弹出 start
 
 ### 不需要落地的数据
 1 curBossRushCycleEndTm
+
 ````
     if self.curBossRushCycleId > 0 and self.curBossRushCycleEndTm ~= Globals.globalBossRush.curCycleEndTm then
         self.curBossRushCycleEndTm = Globals.globalBossRush.curCycleEndTm
@@ -95,6 +146,18 @@ GlobalBossRush 是一个 ServerEntity 所以会自动弹出 start
 
 
 ### heartbeat1s
+
+这个上面已经说了 是为了刷新数值
+但是这样就有一个问题 
+
+这个数值同步给客户端是如何自动同步的？
+【当然是底层自动去同步 脏了就同步 至于底层怎么做到的...暂时我就不管了吧】
+
+当然也可以问问就是了
+=============
+
+
+
 
 
 

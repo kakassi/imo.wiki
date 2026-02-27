@@ -63,6 +63,12 @@ Dungeon整个类 貌似主要是实现了一个 DungeonConst.STATUS_HANDLER
 但是很快会调用 start
 
 至于 start是从哪里调用出来的 我不得而知
+经过 logstack 可以知道 是从 [text](url)
+
+
+GlobalBossRush 是一个 ServerEntity 所以会自动弹出 start
+
+并且 可以调用entity上的 addRepeatTimer
 
 
 

@@ -32,6 +32,61 @@ SpaceSpawnComponent 应该是怪物出生点吧
 SpaceTileComponent 思考一下是干嘛的
 
 
+# Dungeon 
+Dungeon整个类 貌似主要是实现了一个 DungeonConst.STATUS_HANDLER
+
+或者换句话说 就是实现了一个生命周期 或者说 状态机
+
+
+
+
+# BossRushDungeon
+最后我们来看上层实现 或者说业务层代码
+
+
+## onStatusPlayerReady
+当玩家都准备好之后
+
+
+## GlobalBossRush
+全局的处理器 父亲是个 ServerEntity
+挂在  Globals.globalBossRush 上提供便捷访问
+
+初始化为 0
+````
+    self.curSeasonId = 0
+    self.curCycleId = 0
+    self.curCycleEndTm = 0
+    self.nextCycleBegTm = 0
+    self.nextCycleEndTm = 0
+````
+但是很快会调用 start
+
+
+
+
+
+## PlayerBossRushComponent
+所谓的全息协战的 玩家身上的数据
+### 需要落地的数据 
+1 curBossRushSeasonId 当前赛季id
+2 curBossRushCycleId 当前周期id
+
+
+
+
+### 不需要落地的数据
+1 curBossRushCycleEndTm
+````
+    if self.curBossRushCycleId > 0 and self.curBossRushCycleEndTm ~= Globals.globalBossRush.curCycleEndTm then
+        self.curBossRushCycleEndTm = Globals.globalBossRush.curCycleEndTm
+    end
+````
+
+  这段为啥是从 global读取 global又是从哪里读取 之后再说吧 
+
+
+### heartbeat1s
 
 
 

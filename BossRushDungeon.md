@@ -2,6 +2,101 @@
 # BossRushDungeon
 最后我们来看上层实现 或者说业务层代码
 
+继承自 PveDungeon  (Dungeon Space)
+
+我们带着问题看 
+1 是什么时候被创建出来的
+答：
+
+RPC_CS_StartMatchTeam
+点击xxx 则会发送这个消息
+
+来自
+````
+-- 队长请求进入副本
+function TeamComponent:applyTeamDungeon(dungeonSceneId, isMatch, hardLv, isChange)
+    if not self:checkServerSwitch(dungeonSceneId) then
+        return
+    end
+    hardLv = hardLv or 0
+    isChange = isChange or false
+    if not LevelData[dungeonSceneId] then
+        self.logger:error("LevelData not has dungeonSceneId", self:repr(), dungeonSceneId)
+        return
+    end
+
+    -- 单人副本不需要组队
+    if LevelData[dungeonSceneId].playerNumMin == 1 and not self:isInTeam() and not isMatch then
+        self:startSingleDungeon(dungeonSceneId)
+        return
+    end
+
+    -- 多人副本创建先检查条件
+    local isInvited = not self:isInTeam() or self:getTeamMemberCount() == 1
+    local status, noticeId, noticeArgs = self:checkDungeonCondition(dungeonSceneId, isInvited, hardLv)
+    if not status then
+        self.logger:error("check condition fail.", self:repr(), dungeonSceneId, noticeId)
+        self:sendNotice(noticeId, noticeArgs or {})
+        return
+    end
+
+    if not self:isInTeam() then
+        -- 单人进行匹配
+        if isMatch then
+            self:startMatchSingle(dungeonSceneId, hardLv)
+        else
+            self.logger:error("apply dungeon not in team", self:repr(), dungeonSceneId)
+        end
+        return
+    else
+        local status, noticeId, noticeArgs = self:checkTeamMemberCondition(dungeonSceneId)
+        if not status then
+            self.logger:error("checkTeamMemberCondition fail.", self:repr(), dungeonSceneId)
+            self:sendNotice(noticeId, noticeArgs or {})
+            return
+        end        
+    end
+    
+    self:_applyTeamDungeon(dungeonSceneId, isMatch, hardLv, isChange)
+end
+
+
+
+-- 开启单人副本
+function TeamComponent:startSingleDungeon(dungeonSceneId)
+    if self:isInTeam() then
+        self.logger:error("SingleDungeon cant in team", self:repr(), dungeonSceneId)
+        self:sendNotice(NoticeDef.TEAM_MSG_SINGLE_DUNGEON_IN_TEAM)
+        return false
+    end
+
+    local status, noticeId, noticeArgs = self:checkDungeonCondition(dungeonSceneId)
+    if not status then
+        self.logger:error("check condition fail.", self:repr(), dungeonSceneId)
+        self:sendNotice(noticeId, noticeArgs or {})
+        return false
+    end
+
+    local entName = Utils.getEntNameBySceneId(dungeonSceneId)
+    local dungeon = GameAPI.createEntityLocally(entName, nil, {
+        sceneId = dungeonSceneId,
+    })
+    if not dungeon then
+        self.logger:error("dungeon create error", self:repr(), dungeonSceneId)
+        return false
+    end
+    local worldInfo = dungeon:getCreateEntityInfo()
+    self:teleport(worldInfo, worldInfo.scenePortalId)
+    return true
+end
+
+````
+
+
+
+
+
+
 
 ## onStatusPlayerReady
 当玩家都准备好之后

@@ -1,0 +1,1 @@
+Class 是local的 但是被return出去 所以是全局的 

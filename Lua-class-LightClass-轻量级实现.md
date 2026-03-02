@@ -198,3 +198,112 @@ end
 
 
 ````
+
+
+和之前的LiteClass做对比的话 这个多了一些功能
+
+比如 虚表、单例、typeNames 、属性的重复保护、__newindex 管控属性等
+
+而 Lite已有的功能 是重合的，当然 简单点说 已有的功能其实也就是继承和创建
+
+````
+
+     继承就是把super设置为class的metatable的__index
+     而创建就是相当于cls本身的new 需要创建出 obj 并且将obj的原表设置为 cls 并且 cls 的__index 设置为 cls自身
+
+     当然 同时还附赠了 cls的 _call的劫持 这个实际上是为了实现cls()这个功能 或者也可以称之为语法糖 
+
+````
+
+# 1 虚表 
+
+# 2 单例支持
+
+# 3 TypeNames 作为 已经注册的类名的排重
+
+# 4 属性重复保护
+
+ 
+
+
+
+# 附录 error pcall xpcall
+
+error在没有被捕获的情况下
+error() 会 立刻中断当前函数
+
+会沿着调用栈向上抛出，最终终止程序
+
+也就是说 实际上会类似于宕机
+
+tips：
+
+pcall = protected call → “保护调用”
+
+xpcall = extended protected call → 支持自定义错误处理函数
+
+意思是 受保护的调用，也就是 安全调用
+
+保护体内的代码不会让整个 Lua 程序崩掉，而是返回状态和错误信息
+
+示例：
+````
+local status, err = pcall(function()
+    error("oops")
+end)
+
+print(status, err)  --> false   oops
+print("program continues")  --> 会执行
+````
+
+
+pcall(func, arg1, arg2)  
+-- 相当于 try { func(arg1,arg2) } catch(err) { return false, err }
+
+xpcall 比 pcall 强大一点：
+
+可以指定错误处理函数
+
+捕获异常的同时，做自定义处理（类似 finally 或 catch）
+
+示例
+
+````
+-- 自定义错误处理函数
+local function errorHandler(err)
+    print("捕获到错误：", err)
+    print(debug.traceback())  -- 打印完整调用栈
+end
+
+-- 可能会出错的函数
+local function riskyFunction(a, b)
+    print("开始执行 riskyFunction")
+    if b == 0 then
+        error("除数不能为零！")  -- 抛出错误
+    end
+    return a / b
+end
+
+-- 使用 xpcall 调用
+local status, result = xpcall(function()
+    local res = riskyFunction(10, 0)
+    print("计算结果:", res)
+end, errorHandler)
+
+print("status =", status)
+print("程序继续执行")
+
+````
+
+
+打印
+````
+开始执行 riskyFunction
+捕获到错误： 除数不能为零！
+stack traceback:
+    [C]: in function 'error'
+    script.lua:8: in function 'riskyFunction'
+    script.lua:15: in main chunk
+status = false
+程序继续执行
+````

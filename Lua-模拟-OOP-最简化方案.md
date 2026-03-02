@@ -46,7 +46,7 @@ local d = Dog("Buddy")
 d:speak()
 ````
 
-1 
+## 1 
 首先 cls是创建出来并且返回的
 
 或者说 这个function最重要的功能 就是创建一个类
@@ -64,5 +64,40 @@ d:speak()
 来创建一个obj 当然 也可以用new函数来实现
 
 
+## 2
+
+那就具体看_call 的实现 
+
+或者说 看这两行
+```
+            local obj = setmetatable({}, c)
+            if obj.ctor then obj:ctor(...) end
+            return obj 
+
+```
+
+实际做的是什么呢
+
+###1 设置c 也就是cls 为这个obj的元表
+同时C又是自身的 metatable的__index 所以自动就实现了继承链
+
+这里本身似乎没啥问题 我只是有点疑惑为啥 让c直接是obj的元表 而不是 obj的metatable的 __index
+
+gpt 给了一堆解释
+
+除了说少了中间一个匿名表（间接表）之外 别的我是没怎么看懂的...
+
+我感觉貌似是区别不大
+
+先这样吧 这个可以放一放
+
+因为我没看到功能明显的好处 或者说 我没看懂
+
+### 2 如果obj存在ctor  则自动调用ctor  
+
+当然 现场创建的obj肯定是没有ctor的 但是我们之前创建的cls return出去之后
+是可以后补 ctor的
+
+所以这一段实际上是自动调用的obj所属类的 ctor函数 或者说 建构函数
 
 

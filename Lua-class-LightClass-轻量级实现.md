@@ -214,14 +214,102 @@ end
      当然 同时还附赠了 cls的 _call的劫持 这个实际上是为了实现cls()这个功能 或者也可以称之为语法糖 
 
 ````
+# 过程分析
 
-# 1 虚表 
+## 1 类对象 classType
+```
+local classType = { __IsClass = true , __IsLightClass = true}
+classType.typeName = typeName
+classType._IsSingleton = isSingleton or false
 
-# 2 单例支持
 
-# 3 TypeNames 作为 已经注册的类名的排重
+```
 
-# 4 属性重复保护
+classType 是类对象本身
+
+保存了类名、是否单例、继承关系等元信息
+
+_IsSingleton 控制是否走单例构造
+
+同时在全局 TypeNames 里注册了类名，防止重复。
+
+````
+    if TypeNames[typeName] ~= nil then
+        error("The class name is used already!!!" .. typeName)
+    else
+        TypeNames[typeName] = classType
+    end
+
+
+
+````
+
+## 2 _classInherits  _inheritsCount
+````
+
+    -- 父类类型
+    classType.superType = superType
+    classType.superCachedKeys = {} -- reload之后需要清空
+    classType.superNilKeys = {} -- reload之后需要清空
+    -- 在Class身上记录继承关系
+    classType._inheritsCount = 0
+    if superType ~= nil then
+        local cache = {}
+        local counter = 1
+        local curClass = superType
+        while curClass do
+            cache[counter] = curClass
+            counter = counter + 1
+            curClass = curClass.superType
+        end
+        classType._classInherits = cache
+        classType._inheritsCount = counter
+    end
+````
+保存了 父类引用，便于方法继承
+
+_classInherits 是按顺序的父类链
+
+_inheritsCount 记录继承层数
+
+还在 __InheritRelationship 全局表记录子类列表
+
+实际的情况是 这几个属性 其实都没有真正的使用
+
+_inheritsCount  是为了记录继承了多少层
+
+_classInherits   是一个cache cache 对 superType for循环 或者说递归地得到了每一层 curClass
+
+所以可以看做是一个继承链的class的快照
+
+但是也并没有实际应用
+
+但是调试的时候可能会比较方便
+
+## 3 __InheritRelationship  记录类的继承关系
+```
+    -- 记录类的继承关系
+    if superType then
+        if __InheritRelationship[superType] == nil then
+            __InheritRelationship[superType] = {}
+        end
+        table.insert(__InheritRelationship[superType], classType)
+    else
+        __InheritRelationship[classType] = {}
+    end
+```
+
+但是也并没有实际应用
+
+但是调试的时候可能会比较方便
+
+## 1 虚表 
+
+## 2 单例支持
+
+## 3 TypeNames 作为 已经注册的类名的排重
+
+## 4 属性重复保护
 
  
 

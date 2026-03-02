@@ -303,7 +303,87 @@ _classInherits   是一个cache cache 对 superType for循环 或者说递归地
 
 但是调试的时候可能会比较方便
 
-## 1 虚表 
+## 4 objToString
+
+获得打印字符串
+
+````
+    local function objToString(self)
+        if not self then
+            return typeName
+        end
+        if not self.__instanceName then
+            local str = tostring(self)
+            local _, _, addr = string.find(str, "table%s*:%s*(0?[xX]?%x+)")
+            self.__instanceName =  string.format("LightClass %s : %s", classType.typeName, addr)
+        end
+
+        return self.__instanceName
+    end
+
+````
+
+这里有一点问题不太理解
+
+就是什么情况下会出现 self 为nil的情况
+
+【我个人觉得 Player.toString() 这样调用的时候 会没有self】
+
+所有带着: 访问的 那肯定都有啊
+
+【暂时先这么理解 不继续在这个小的点上进一步扩展】
+
+后面一段比较好解释
+
+如果有__instanceName 会直接返回
+
+如果没有 则需要计算
+
+
+## 5 objGetClass
+
+这个就没什么好扩展的 就是获得类定义本身
+
+## 6 objGetType
+```
+    local function objGetType(self)
+        return classType.typeName
+    end
+```
+
+ 获得类定义的字符串
+
+
+
+## 7 虚表 
+````
+
+    -- 虚表对象。
+    local vtbl = { }
+    __ClassTypeList[classType] = vtbl
+    classType.__objMetatable = { 
+        __index = vtbl,
+        -- __pairs = function(tbl) 
+        --     error("pairs operation not supported for class object!")
+        -- end,
+        -- __ipairs = function(tbl) 
+        --     error("ipairs operation not supported for class object!")
+        -- end,
+        -- __len = function(tbl) 
+        --     error("# operation not supported for class object!")
+        -- end,
+    }
+````
+
+这里需要注意了 虚表是一个显著和 Lite模式不同的功能 
+
+而且很重要 并且在实际应用中 有使用
+
+__objMetatable 从这个取名可以看出 这个实际上是未来要给 obj作为meta表用的 
+
+这个和lite就不同乐 lite 直接复用了 cls 但是这里没有
+
+那就有个疑问了 如果
 
 ## 2 单例支持
 

@@ -188,3 +188,40 @@ function Class.LiteClass(typeName, superType)
 end
 
 ````
+LiteClass 是一个极简版继承系统 
+只保留：
+✅ 继承
+
+✅ 构造函数
+
+✅ new 创建对象
+
+✅ 类可直接调用创建实例
+
+##
+    local cls = {__IsClass = true, __IsLiteClass = true}
+    cls.typeName = typeName
+    cls.className = typeName
+
+这三行是 不用解释的
+
+cls.__index = cls
+
+当实例找不到字段时，就去 cls 里找。
+
+以后实例的 metatable 会是 cls。
+
+查找流程：
+
+instance -> metatable(cls) -> __index -> cls
+
+
+##
+
+cls.super = superType
+保存父类引用。
+
+和完整版不同：
+
+LiteClass 不做复杂继承缓存。
+

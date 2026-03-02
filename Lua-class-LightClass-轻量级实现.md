@@ -383,7 +383,46 @@ __objMetatable 从这个取名可以看出 这个实际上是未来要给 obj作
 
 这个和lite就不同乐 lite 直接复用了 cls 但是这里没有
 
-那就有个疑问了 如果
+那就有个疑问了 如果没有复用cls 会不会内存浪费 （因为需要多个metatable ？）
+
+答 不会 因为
+
+classType.__objMetatable = { __index = vtbl }
+
+setmetatable(obj, classType.__objMetatable)
+
+所以实际上每个类值多了一张
+
+也就是这个 classType.__objMetatable
+
+依然是所有obj公用了一个 __objMetatable 
+
+这个 __index 指向了 同一个vtbl
+
+那这么做有什么好处呢？
+
+答案是  这样是为了可热更
+
+当然 我也只能想到这样一个好处了
+
+因为 如果你热更的时候 cls变化了
+
+... 这个问题明天再思考 可能需要单独开一个文章具体讨论...
+
+！！！
+todo！！！
+todo
+！！！！！！
+todo
+！！！！！！
+todo
+！！！
+！！！
+
+
+
+
+
 
 ## 2 单例支持
 

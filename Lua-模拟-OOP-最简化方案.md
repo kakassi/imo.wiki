@@ -78,7 +78,7 @@ d:speak()
 
 实际做的是什么呢
 
-###1 设置c 也就是cls 为这个obj的元表
+### 1 设置c 也就是cls 为这个obj的元表
 同时C又是自身的 metatable的__index 所以自动就实现了继承链
 
 这里本身似乎没啥问题 我只是有点疑惑为啥 让c直接是obj的元表 而不是 obj的metatable的 __index
@@ -100,4 +100,24 @@ gpt 给了一堆解释
 
 所以这一段实际上是自动调用的obj所属类的 ctor函数 或者说 建构函数
 
+
+## 3
+有一点需要做一些补充说明 
+那就是  cls.__index = cls
+
+因为这里把c作为了obj的元表
+
+所以 其实这里的 cls.__index 是为了给obj找 metatable.__index用的
+
+如果这里没有（对应的应用层的key） 当然就要找元表的元表 也就是super 里有没有这个key
+
+而元表的元表 也就是 __index = super,
+
+所以说这段代码才会出现了两次 setmetatable
+
+外层的 是为了让super成为 cls的 原表的__index
+
+而 内层的 是为了让c成为 obj的元表 同时 cls.__index = cls 让cls自身成为obj的元表（cls）的 __index
+
+当然了 我们可以看到 cls的元表 实际上是一个匿名的 而obj的元表 实际上是复用了 cls
 

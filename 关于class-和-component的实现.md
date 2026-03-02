@@ -73,7 +73,7 @@ Class 是local的 但是被return出去 所以是全局的
 
 =====
 
-# 3 
+# 3 主要接口
 
 ## Class.Class
 
@@ -114,3 +114,77 @@ classType._IsSingleton = isSingleton or false
 __forceAttrRepeat  是否允许方法覆盖
 
 
+## isSubClassOf
+
+-- 判断一个类是否是另外一个类的子类
+```
+function Class.isSubClassOf(cls, otherCls)
+    if type(cls) ~= "table" or type(otherCls) ~= "table" then
+        return false
+    end
+    return cls.__IsClass and otherCls.__IsClass and cls.superType and ( cls.superType == otherCls or Class.isSubClassOf(cls.superType, otherCls) )
+end
+```
+其实我不是很喜欢这种连续的and
+但是  总之 逻辑是 都得是 class 然后 cls 必须有 superType 并且 superType是 otherCls
+或者 如果不是的话 则 拿着 cls.superType 递归上去 
+这个逻辑还是比较简单清晰的
+
+## isInstanceOf
+
+````
+-- 判断一个对象是否是一个类的实例（包含子类）
+function Class.isInstanceOf(obj, cls)
+    if type(obj) ~= "table" or type(cls) ~= "table" then
+        return false
+    end
+
+    if not obj.__IsInstance or not cls.__IsClass then
+        return false
+    end
+    local objClass = obj:getClass()
+    return objClass ~= nil and (cls == objClass or Class.isSubClassOf(objClass, cls) )
+end
+
+````
+
+这个也比较容易推断  首先两者都是table  然后  obj需是 __IsInstance  cls 需要时 _IsClass
+然后 obj的class 需要是 cls 或者cls的子类
+
+===================
+
+我们还是来点简单的先
+
+# LiteClass
+````
+--只实现类的继承的极简Class
+function Class.LiteClass(typeName, superType)
+    --return Class.LightClass(typeName, superType)
+    local cls = {__IsClass = true, __IsLiteClass = true}
+    cls.typeName = typeName
+    cls.className = typeName
+    cls.__index = cls
+    cls.super = superType
+    cls.getClass = function (self)
+        return cls
+    end
+    cls.new = function(...)
+        local instance = {}
+        setmetatable(instance, cls)
+        if instance.ctor then
+            instance:ctor(...)
+        end
+        return instance
+    end
+    setmetatable(cls, {__index = superType, __call = function(self, ...)
+        return cls.new(...)
+    end})
+
+    local function objGetType(self)
+        return cls.typeName
+    end
+    cls.getClassType = objGetType
+    return cls
+end
+
+````

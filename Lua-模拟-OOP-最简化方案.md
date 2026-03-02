@@ -156,5 +156,10 @@ cls.move = function
 所有对象共享同一个 vtable
 
 
+# 5 最终我们得到一个结论 那就是 lua的oop 实现 很接近于 js的 proto 原型链
 
+
+prototype-based
+
+只是proto 对应于 metatable
 

@@ -46,7 +46,7 @@ local d = Dog("Buddy")
 d:speak()
 ````
 
-# 1 Class
+# 1 Class 创建和返回Class
 首先 cls 是创建出来并且返回的
 
 或者说 这个function最重要的功能 就是创建一个类
@@ -64,7 +64,7 @@ d:speak()
 来创建一个obj 当然 也可以用new函数来实现
 
 
-# 2 _call
+# 2 _call 创建和返回Obj
 
 那就具体看_call 的实现 
 
@@ -93,7 +93,7 @@ gpt 给了一堆解释
 
 因为我没看到功能明显的好处 或者说 我没看懂
 
-[**请看第四条 我理解了**]()
+[**请看第四条 我理解了**](https://github.com/kakassi/imo/wiki/Lua-%E6%A8%A1%E6%8B%9F-OOP-%E6%9C%80%E7%AE%80%E5%8C%96%E6%96%B9%E6%A1%88#4-%E6%88%91%E5%BF%BD%E7%84%B6%E6%84%8F%E8%AF%86%E5%88%B0%E4%BA%86%E5%A4%8D%E7%94%A8cls-%E4%BD%9C%E4%B8%BAobj%E5%85%83%E8%A1%A8%E7%9A%84%E5%A5%BD%E5%A4%84)
 
 ## 2.2 如果obj存在ctor  则自动调用ctor  
 

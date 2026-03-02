@@ -6,7 +6,7 @@
 
 首先 我们要知道 lua内部字段的查找流程
 
-# 1 Lua 内部字段查找流程图（最核心）
+# 1 Lua 内部字段查找流程图 
 
 当你写：
 obj.key
@@ -59,7 +59,7 @@ Lua 内部流程是：
 所以说这是一个继承链的机制
 
 
-# 2 Lua 写入流程  【】
+# 2 Lua 写入流程 
 
 首先我们要知道  
 
@@ -141,6 +141,7 @@ rawset(proxy, "a", 10)
 应该说 这个跟我们大部分情况下的直观感受是不一致的
 
 
+
 # 3 rawget / rawset
 
 1️⃣ rawget
@@ -151,14 +152,74 @@ rawset(proxy, "a", 10)
 
 忽略 __newindex，直接写入。
 
-rawget 很容易理解 因为如果是正常的 ta.a
-出来的话 就会fallback 或者说 上溯到 metatable 里的 __index
 
-而 rawset的话 
+=========================================
 
-我们正常ta.a
+# 4 实现私有变量
+Lua 没有真正 private，但可以用闭包实现。
 
-就会被
+````
+local private = setmetatable({}, {__mode = "k"})
 
+function Class()
+    local cls = {}
+    cls.__index = cls
+
+    setmetatable(cls, {
+        __call = function(c, ...)
+            local obj = setmetatable({}, c)
+            private[obj] = {}
+            if obj.ctor then obj:ctor(...) end
+            return obj
+        end
+    })
+
+    return cls
+end
+````
+
+应用层代码
+````
+Person = Class()
+
+function Person:ctor(name)
+    private[self].name = name
+end
+
+function Person:getName()
+    return private[self].name
+end
+
+local p = Person("Tom")
+print(p:getName())
+print(p.name) -- nil（访问不到）
  
 
+````
+为什么这样能私有？
+private[obj]
+
+只能在当前文件访问。
+
+外部代码没有 private 表的引用。
+
+但是调用到 getName 则可以..
+
+
+# 5  总结一下
+````
+setmetatable    元表
+
+__index         查找失败的 fallback
+
+__newindex      写入拦截
+
+rawget         生get 跳过 __index
+
+rawset         生写入 跳过 __newindex
+
+metatable 链   实现继承
+
+闭包 + 弱表     实现私有变量
+
+````

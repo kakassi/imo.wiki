@@ -1,0 +1,200 @@
+代码实现
+
+````
+
+
+function Class.LightClass(typeName, superType, isSingleton)
+    local classType = { __IsClass = true , __IsLightClass = true}
+
+    -- 类型名称
+    classType.typeName = typeName
+ 
+    classType._IsSingleton = isSingleton or false
+
+    if TypeNames[typeName] ~= nil then
+        error("The class name is used already!!!" .. typeName)
+    else
+        TypeNames[typeName] = classType
+    end
+
+    classType.__forceAttrRepeat = {}
+
+    -- 父类类型
+    classType.superType = superType
+    classType.superCachedKeys = {} -- reload之后需要清空
+    classType.superNilKeys = {} -- reload之后需要清空
+    -- 在Class身上记录继承关系
+    classType._inheritsCount = 0
+    if superType ~= nil then
+        local cache = {}
+        local counter = 1
+        local curClass = superType
+        while curClass do
+            cache[counter] = curClass
+            counter = counter + 1
+            curClass = curClass.superType
+        end
+        classType._classInherits = cache
+        classType._inheritsCount = counter
+    end
+    -- 记录类的继承关系
+    if superType then
+        if __InheritRelationship[superType] == nil then
+            __InheritRelationship[superType] = {}
+        end
+        table.insert(__InheritRelationship[superType], classType)
+    else
+        __InheritRelationship[classType] = {}
+    end
+
+    local function objToString(self)
+        if not self then
+            return typeName
+        end
+        if not self.__instanceName then
+            local str = tostring(self)
+            local _, _, addr = string.find(str, "table%s*:%s*(0?[xX]?%x+)")
+            self.__instanceName =  string.format("LightClass %s : %s", classType.typeName, addr)
+        end
+
+        return self.__instanceName
+    end
+
+    local function objGetClass(self)
+        return classType
+    end
+
+    local function objGetType(self)
+        return classType.typeName
+    end
+    -- 虚表对象。
+    local vtbl = { }
+    __ClassTypeList[classType] = vtbl
+    classType.__objMetatable = { 
+        __index = vtbl,
+    }
+
+    -- 对象的toString方法，输出结果为类型名称 内存地址。
+    vtbl.toString = objToString
+
+    -- 获取类
+    vtbl.getClass = objGetClass
+
+    -- 获取类型名称的方法。
+    vtbl.getClassType = objGetType
+
+    -- 直接缓存类型名称，方便调试
+    vtbl.className = classType.typeName
+
+    -- 创建对象的方法。
+    classType.new = function(...)
+        -- 该table为对象对应的表
+        local obj = {__IsInstance = true}
+
+
+
+        setmetatable(obj, classType.__objMetatable)
+
+        if classType.ctor then
+            classType.ctor(obj, ...)
+        end
+
+        return obj
+    end
+
+
+    if classType._IsSingleton then
+        classType.GetInstance = function(...)
+            return Class.createSingletonClass(classType, ...)
+        end
+    end
+
+    classType.setSuperMeta = function()
+        if superType then
+            -- 有父类存在时，设置类身上的super属性
+            classType.super = setmetatable( { },
+            {
+                __index = function(tbl, key)
+                    local func = __ClassTypeList[superType][key]
+                    if isCallable(func) then
+                        -- 缓存查找结果
+                        tbl[key] = func
+                        return func
+                    else
+                        error("Accessing super class field are not allowed!")
+                    end
+                end
+            } )
+        end
+    end
+
+    classType.setSuperMeta()
+
+    -- 类的metatable设置，属性写入虚表，
+    setmetatable(classType,
+    {
+        __index = vtbl,
+
+        __newindex = function(tbl, key, value)
+
+            if rawget(vtbl, key) == nil or reload or ignoreDup or classType.__forceAttrRepeat[key] then
+                vtbl[key] = value
+                if isCallable(value) then
+                    classType.superCachedKeys[key] = nil
+                end
+            else
+                error("class " .. classType.typeName .. " has repeat attr " .. key)
+            end
+        end,
+
+        -- 让类可以通过调用的方式构造。
+        __call = function(self, ...)
+            if classType._IsSingleton == true then 
+                return Class.createSingletonClass(classType, ...)
+            else
+                return classType.new(...)
+            end
+        end
+    } )
+
+    -- 提供一个class原声vtbl的获取方法
+    classType.getVtbl = function ()
+        return vtbl
+    end
+
+    -- class的属性默认是不允许被重置的，添加一个允许被显示重置的方法
+    -- 注意！！！ 当父类的方法被重置时，子类可能还会持有原父类方法的引用，造成替换失败，原因是vtbl缓存了父类方法，所以调用Hook方法时，请确保该方法未被调用过；否则则需要把所有子类的缓存都给清空
+    classType.forceAttrRepeat = function(cls, key)
+        cls.__forceAttrRepeat[key] = true 
+    end
+    classType.clearAttrRepeat = function(cls)
+        cls.__forceAttrRepeat = {}
+    end
+
+    -- 如果有父类存在，则设置虚表的metatable，属性从父类身上取
+    -- 注意，此处实现了多层父类递归调用检索的功能，因为取到的父类也是一个修改过metatable的对象。
+    if superType then
+        setmetatable(vtbl,
+        {
+            __index = function(tbl, key)
+                if classType.superNilKeys[key] then
+                    return nil
+                end
+                local ret = __ClassTypeList[superType][key]
+                if ret == nil and key ~= nil then
+                    classType.superNilKeys[key] = true
+                elseif isCallable(ret) then
+                    classType.superCachedKeys[key] = true
+                    vtbl[key] = ret
+                end 
+                return ret
+            end
+        } )
+    end
+
+    return classType
+
+end
+
+
+````

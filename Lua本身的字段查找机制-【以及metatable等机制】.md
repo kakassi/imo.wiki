@@ -59,3 +59,106 @@ Lua 内部流程是：
 所以说这是一个继承链的机制
 
 
+# 2 Lua 写入流程  【】
+
+首先我们要知道  
+
+对LuaVm 来说  根据是左值还是右值
+
+读取和写入 会对应着两条指令GETTABLE 和 SETTABLE 指令
+
+GETTABLE   运行时的逻辑
+
+```
+rawget(obj, "a")
+    │
+    ├── 有 → 返回
+    └── 没有 → 看 metatable.__index
+
+```
+
+写入时
+obj.a = 10
+
+编译后的字节码
+
+SETTABLE R0 "a" R1    【把 R1 的值写入 R0 的 key="a"】
+
+```
+rawget(obj, "a")
+    │
+    ├── 有 → rawset(obj, "a", value)
+    └── 没有 → 看 metatable.__newindex
+```
+
+所以 前者触发  __index
+
+后者处罚 __newindex
+
+简单地说 就是 读取不存在的话 触发元表里的 __index 钩子
+而写入不存在（写入一个新的值） 触发 __newindex 钩子
+
+具体如下：
+
+
+
+所以我们可以知道 其实 metatable 有 __index 是正常的 因为读取一般总是需要fallback的 
+而有__newindex 并非一定 因为
+
+如果存在元表 metatable 且存在 metatable.__newindex
+
+那么写入一个新值的时候 会直接
+1 如果是个function 调这个方法
+2 如果是个table 则直接在这个 table上 rawset
+第一个情况当然我可以在原表上调用 rawset
+```
+setmetatable(obj, {
+    __newindex = function(t, key, value)
+        print("拦截写入:", key, value)
+        rawset(t, key, value)
+    end
+})
+
+```
+
+而第二个情况
+```
+local proxy = {}
+
+setmetatable(obj, {
+    __newindex = proxy
+})
+```
+
+就会变成直接写到 proxy里去
+
+````
+rawget(obj,"a") → nil
+    ↓
+rawset(proxy, "a", 10)
+````
+
+应该说 这个跟我们大部分情况下的直观感受是不一致的
+
+
+# 3 rawget / rawset
+
+1️⃣ rawget
+
+忽略 metatable，直接查表本身。
+
+2️⃣ rawset
+
+忽略 __newindex，直接写入。
+
+rawget 很容易理解 因为如果是正常的 ta.a
+出来的话 就会fallback 或者说 上溯到 metatable 里的 __index
+
+而 rawset的话 
+
+我们正常ta.a
+
+就会被
+
+ 
+

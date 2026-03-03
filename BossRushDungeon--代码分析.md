@@ -161,6 +161,22 @@ function BossRushDungeon:isBattleLevel()
 end
 ```
 
+当然 还有这个判断
+```
+function BossRushDungeon:isBattleLeftBossLevel()
+    return self.dungeonId == self.cycleConfig["bossLeft"]
+end
+
+function BossRushDungeon:isBattleRightBossLevel()
+    return self.dungeonId == self.cycleConfig["bossRight"]
+end
+
+function BossRushDungeon:isBattleMidBossLevel()
+    return self.dungeonId == self.cycleConfig["bossMid"]
+end
+```
+
+
 
 
 ## 2.2 战斗与结算流程

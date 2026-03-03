@@ -36,7 +36,7 @@ Boss冲刺挑战系统
 我们详细关心一下每一步做了什么 
 ### 2.1.1  创建BossRushDungeon（支持单人和组队）
 
-2.1.1.1 ctor 建构  
+#### 2.1.1.1 ctor 建构  
 
     【来自于 】  applyTeamDungeon  startSingleDungeon 等
 
@@ -111,10 +111,14 @@ Boss冲刺挑战系统
     self.levelState[self.cycleConfig["bossLeft"]] = BossRushDungeon.LevelState.BSDGS_NOPASS  -- = 0
     self.levelState[self.cycleConfig["bossMid"]] = BossRushDungeon.LevelState.BSDGS_NOPASS
     self.levelState[self.cycleConfig["bossRight"]] = BossRushDungeon.LevelState.BSDGS_NOPASS
+    self.lastLevelState[self.cycleConfig["bossLeft"]] = BossRushDungeon.LevelState.BSDGS_NOPASS
+    self.lastLevelState[self.cycleConfig["bossMid"]] = BossRushDungeon.LevelState.BSDGS_NOPASS
+    self.lastLevelState[self.cycleConfig["bossRight"]] = BossRushDungeon.LevelState.BSDGS_NOPASS
+
     ````
 
    初始化为nopass 是可以理解的
-   但是 
+   但是 lastLevelState 是干嘛的呢
 
 
 ## 2.2 战斗与结算流程

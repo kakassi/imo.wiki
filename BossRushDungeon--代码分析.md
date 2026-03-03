@@ -49,17 +49,19 @@ Boss冲刺挑战系统
    具体的流程 另外开文章描述 我们应该称之为 Dungeon模块 或者说 副本模块
 
 
-2.1.1.2 postInit 初始化
+#### 2.1.1.2 postInit 初始化
 
   分为几个部分 我个人其实觉得 这几个部分 
 
   本来应该分割一下函数的  
  
-  1     根据dict参数确定副本模式（单人vs组队）
+#####   1     根据dict参数确定副本模式（单人vs组队）
 
 **  疑问： 1 dict是从哪里来的**
+
 **  疑问： 2 dungeonType 和 dungeonTeamId 为什么不做成更高一层的概念 **
-           **或者说  我应该回头看看 其他的副本 是不是没有 单人副本和组队副本的概念 以及 如果是组队副本 我想应该也要记下来 teamid的**
+
+   **或者说  我应该回头看看 其他的副本 是不是没有 单人副本和组队副本的概念 以及 如果是组队副本 我想应该也要记下来 teamid的**
  
    leaderUid 同样存在这样的问题 除非其他副本对这个数值没有想法
 
@@ -70,7 +72,7 @@ Boss冲刺挑战系统
    
    
 
-  2  获取赛季周期信息（影响Boss配置、Buff选择等）
+#####   2  获取赛季周期信息（影响Boss配置、Buff选择等）
 ```
     -- 第2步：获取赛季和周期信息
     if Globals.globalBossRush then
@@ -78,6 +80,7 @@ Boss冲刺挑战系统
     end
 ```
 
+#####  3 加载周期配置
     -- 第3步：加载周期配置
     self.cycleConfig = BossRushCycleData[self.cycleId]  -- 从数据表查询
     -- cycleConfig包含：
@@ -97,7 +100,8 @@ Boss冲刺挑战系统
 
 
 
-    -- 第4步：禁用探索宠队
+#####   4 禁用探索宠队 
+   -- 第4步：禁用探索宠队
     self.forbidExplorePetTeam = true
    这个暂时不清楚 但是大概能猜到 是在选择宠物队伍的时候 不可以选择某种特殊的队伍 叫做探索宠队
    
@@ -105,7 +109,7 @@ Boss冲刺挑战系统
 
    至于更多来龙去脉 以后再说了
 
-
+##### 5 初始化三个Boss的关卡状态为"未挑战"
 ````
     -- 第5步：初始化三个Boss的关卡状态为"未挑战"
     self.levelState[self.cycleConfig["bossLeft"]] = BossRushDungeon.LevelState.BSDGS_NOPASS  -- = 0

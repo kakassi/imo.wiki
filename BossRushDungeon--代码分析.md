@@ -110,7 +110,7 @@ Boss冲刺挑战系统
    至于更多来龙去脉 以后再说了
 
 ##### 5 初始化三个Boss的关卡状态为"未挑战"
-````
+    ````
     -- 第5步：初始化三个Boss的关卡状态为"未挑战"
     self.levelState[self.cycleConfig["bossLeft"]] = BossRushDungeon.LevelState.BSDGS_NOPASS  -- = 0
     self.levelState[self.cycleConfig["bossMid"]] = BossRushDungeon.LevelState.BSDGS_NOPASS
@@ -123,6 +123,44 @@ Boss冲刺挑战系统
 
    初始化为nopass 是可以理解的
    但是 lastLevelState 是干嘛的呢
+
+
+#### 2.1.1.3 start 
+````
+function BossRushDungeon:start()
+    BossRushDungeon.super.start(self)
+    self.dungeonId = 0  -- 表示还未进入任何关卡
+end
+````
+
+这个 dungeonId  是有点东西的
+
+我先猜测一下好了 我觉得是当然所在的地图id
+
+但是  可能是 configid 因为后面有这个一个接口 
+
+
+```
+function BossRushDungeon:isEnterLevel()
+    return self.dungeonId == SysConfigData.BossRushPrepareLevelId
+end
+```
+
+说明什么 说明这是一个 配置id
+
+所以这两个接口 就是根据所在的 dungeonId  判断我是在入场的地方 还是 战斗的地方
+
+```
+function BossRushDungeon:isEnterLevel()
+    return self.dungeonId == SysConfigData.BossRushPrepareLevelId
+end
+
+function BossRushDungeon:isBattleLevel()
+    return self.dungeonId == self.cycleConfig["bossLeft"] or self.dungeonId == self.cycleConfig["bossMid"]
+            or self.dungeonId == self.cycleConfig["bossRight"]
+end
+```
+
 
 
 ## 2.2 战斗与结算流程

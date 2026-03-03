@@ -176,6 +176,15 @@ function BossRushDungeon:isBattleMidBossLevel()
 end
 ```
 
+#### 2.1.1.4 各个阶段 
+    onStatusPlayerReady 
+    onPlayerJoin
+    onPlayerLeave
+    onPlayerDeath
+    onUnitJoin
+    onUnitLeave
+    onClientSceneLoaded
+
 
 
 
@@ -194,3 +203,17 @@ end
             返回准备关卡或离开
 
 ```
+
+消息对应的步骤：
+
+明确的 
+
+RPC_CS_BossRushSetBatPetList
+   选择战斗的 宠物列表
+
+
+不明确的
+RPC_CS_BossRushSelectTankEntId
+
+
+

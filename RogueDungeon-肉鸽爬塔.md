@@ -1,4 +1,11 @@
 
+---
+表格对应
+【P4\tools\new_data_exporter\resources】  
+1 数值配置表 PropertyDataRogue property_data_rogue
+2 肉鸽玩法表  RoguelikeData roguelike_data
+3 副本难度表 RogueDifficultyData
+
 =========
    startRogue(dungeonId)
    开始 

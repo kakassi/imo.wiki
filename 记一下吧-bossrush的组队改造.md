@@ -1,8 +1,10 @@
 1 settlementGame 
+```
         -- todo 这个和队长就有了相关性了 
         if d:isTeamDungeon() then
             if player.id == d.leaderEid then
-  这个地方和队长有关系
+``` 
+ 这个地方和队长有关系
 
 2 
 

@@ -1,3 +1,20 @@
+1 settlementGame 
+        -- todo 这个和队长就有了相关性了 
+        if d:isTeamDungeon() then
+            if player.id == d.leaderEid then
+  这个地方和队长有关系
+
+2 
+
+
+3
+
+其实想想 如果换了队长 把这个leaderEid  也同步换了 是不是就好了
+
+
+
+================
+
 这个单子其实分几个点
 1 我们如何搞环境
 因为客户端经常 你懂的 各种各样的问题 所以有一些现在需要直接服务器指令
